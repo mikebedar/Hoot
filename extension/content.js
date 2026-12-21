@@ -46,8 +46,12 @@
   // Layout mode ("default" or "fullframe"). Only set on video pages: Full Frame hides the header and
   // stops page scrolling, which must never leak onto the home page, search results, etc.
   function applyMode() {
+    const was = root.getAttribute("data-ytf-mode");
     if (settings.enabled && onWatchPage()) root.setAttribute("data-ytf-mode", settings.layoutMode);
     else root.removeAttribute("data-ytf-mode");
+    // Full Frame stops page scrolling, so switching to it while scrolled down would strand the
+    // video above the window. Start it from the top.
+    if (was !== "fullframe" && root.getAttribute("data-ytf-mode") === "fullframe") window.scrollTo(0, 0);
   }
 
   // "Always use the highest quality": YouTube keeps its preferred quality in local storage and
